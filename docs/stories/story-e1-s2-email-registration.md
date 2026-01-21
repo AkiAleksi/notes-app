@@ -2,7 +2,9 @@
 
 **Story ID**: E1.S2
 **Epic**: E1 - Käyttäjäautentikointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-19
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -40,14 +42,14 @@
 
 ## Tasks
 
-- [ ] Luo RegisterForm-komponentti
-- [ ] Lisää kentät: email, password, confirmPassword
-- [ ] Lisää lomakkeen validointi
-- [ ] Toteuta createUserWithEmailAndPassword Firebase Authilla
-- [ ] Lisää loading-tila rekisteröinnin aikana
-- [ ] Lisää virhekäsittely Firebase-virheille
-- [ ] Päivitä AuthContext register-funktiolla
-- [ ] Lisää navigointi dashboardille onnistuneen rekisteröinnin jälkeen
+- [x] Luo RegisterForm-komponentti
+- [x] Lisää kentät: email, password, confirmPassword
+- [x] Lisää lomakkeen validointi
+- [x] Toteuta createUserWithEmailAndPassword Firebase Authilla
+- [x] Lisää loading-tila rekisteröinnin aikana
+- [x] Lisää virhekäsittely Firebase-virheille
+- [x] Päivitä AuthContext register-funktiolla
+- [x] Lisää navigointi dashboardille onnistuneen rekisteröinnin jälkeen
 
 ## Dev Notes
 
@@ -63,7 +65,7 @@
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Lomake on responsiivinen
-- [ ] Virheviestit ovat suomeksi
-- [ ] Loading-indikaattori näkyy
+- [x] Kaikki AC:t täyttyvät
+- [x] Lomake on responsiivinen
+- [x] Virheviestit ovat suomeksi
+- [x] Loading-indikaattori näkyy

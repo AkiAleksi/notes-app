@@ -2,7 +2,9 @@
 
 **Story ID**: E3.S3
 **Epic**: E3 - Organisointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-21
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -36,14 +38,14 @@
 
 ## Tasks
 
-- [ ] Luo SearchBar-komponentti
-- [ ] Toteuta hakufilteri NotesContextissa
-- [ ] Suodata muistiinpanot otsikon/sisällön mukaan
-- [ ] Lisää tyhjän tuloksen käsittely
-- [ ] Debounce haku (300ms)
+- [x] Luo SearchBar-komponentti
+- [x] Toteuta hakufilteri NotesContextissa
+- [x] Suodata muistiinpanot otsikon/sisällön mukaan
+- [x] Lisää tyhjän tuloksen käsittely
+- [x] Debounce haku (300ms)
 
 ## Definition of Done
 
-- [ ] Haku toimii otsikon perusteella
-- [ ] Haku toimii sisällön perusteella
-- [ ] UI reagoi reaaliajassa
+- [x] Haku toimii otsikon perusteella
+- [x] Haku toimii sisällön perusteella
+- [x] UI reagoi reaaliajassa

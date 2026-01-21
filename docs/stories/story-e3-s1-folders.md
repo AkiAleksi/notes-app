@@ -2,7 +2,9 @@
 
 **Story ID**: E3.S1
 **Epic**: E3 - Organisointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-21
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -44,15 +46,15 @@
 
 ## Tasks
 
-- [ ] Luo FoldersContext
-- [ ] Toteuta getFolders, createFolder, deleteFolder
-- [ ] Luo FolderList-komponentti sivupalkkiin
-- [ ] Lisää folder dropdown NoteEditoriin
-- [ ] Toteuta suodatus kansion mukaan
-- [ ] Lisää kansion poisto vahvistuksella
+- [x] Luo FoldersContext
+- [x] Toteuta getFolders, createFolder, deleteFolder
+- [x] Luo FolderList-komponentti sivupalkkiin
+- [x] Lisää folder dropdown NoteEditoriin
+- [x] Toteuta suodatus kansion mukaan
+- [x] Lisää kansion poisto vahvistuksella
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Kansiot toimivat CRUD:lla
-- [ ] Suodatus toimii
+- [x] Kaikki AC:t täyttyvät
+- [x] Kansiot toimivat CRUD:lla
+- [x] Suodatus toimii

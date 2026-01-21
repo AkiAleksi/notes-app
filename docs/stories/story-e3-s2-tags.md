@@ -2,7 +2,9 @@
 
 **Story ID**: E3.S2
 **Epic**: E3 - Organisointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-21
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -36,14 +38,14 @@
 
 ## Tasks
 
-- [ ] Lisää tag input NoteEditoriin
-- [ ] Toteuta tagien lisäys/poisto
-- [ ] Näytä tagit NoteCardissa
-- [ ] Toteuta suodatus tagin mukaan
-- [ ] Kerää uniikit tagit sivupalkkiin
+- [x] Lisää tag input NoteEditoriin
+- [x] Toteuta tagien lisäys/poisto
+- [x] Näytä tagit NoteCardissa
+- [x] Toteuta suodatus tagin mukaan
+- [x] Kerää uniikit tagit sivupalkkiin
 
 ## Definition of Done
 
-- [ ] Tageja voi lisätä ja poistaa
-- [ ] Suodatus toimii
-- [ ] Tagit näkyvät listassa
+- [x] Tageja voi lisätä ja poistaa
+- [x] Suodatus toimii
+- [x] Tagit näkyvät listassa

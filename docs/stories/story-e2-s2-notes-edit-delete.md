@@ -2,7 +2,9 @@
 
 **Story ID**: E2.S2
 **Epic**: E2 - Muistiinpanojen CRUD
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-20
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -41,15 +43,15 @@
 
 ## Tasks
 
-- [ ] Toteuta getNote-funktio (single doc)
-- [ ] Toteuta updateNote-funktio
-- [ ] Toteuta deleteNote-funktio
-- [ ] Luo NoteEditor-komponentti
-- [ ] Lisää auto-save (debounce 1s)
-- [ ] Luo NotePage
-- [ ] Lisää delete-vahvistusmodali
-- [ ] Lisää "Tallennettu" -indikaattori
-- [ ] Lisää takaisin-navigointi
+- [x] Toteuta getNote-funktio (single doc)
+- [x] Toteuta updateNote-funktio
+- [x] Toteuta deleteNote-funktio
+- [x] Luo NoteEditor-komponentti
+- [x] Lisää auto-save (debounce 1s)
+- [x] Luo NotePage
+- [x] Lisää delete-vahvistusmodali
+- [x] Lisää "Tallennettu" -indikaattori
+- [x] Lisää takaisin-navigointi
 
 ## Dev Notes
 
@@ -71,7 +73,7 @@ Käytä Modal-komponenttia: "Haluatko varmasti poistaa muistiinpanon?"
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Muistiinpano avautuu oikein
-- [ ] Auto-save toimii
-- [ ] Poisto toimii vahvistuksella
+- [x] Kaikki AC:t täyttyvät
+- [x] Muistiinpano avautuu oikein
+- [x] Auto-save toimii
+- [x] Poisto toimii vahvistuksella

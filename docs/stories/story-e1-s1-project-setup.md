@@ -2,7 +2,9 @@
 
 **Story ID**: E1.S1
 **Epic**: E1 - Käyttäjäautentikointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-19
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -35,18 +37,18 @@
 
 ## Tasks
 
-- [ ] Luo Vite + React + TypeScript projekti
-- [ ] Asenna ja konfiguroi Tailwind CSS
-- [ ] Luo kansiorakenne (components, contexts, hooks, pages, lib, types)
-- [ ] Luo Firebase-projekti Google Consolessa
-- [ ] Asenna Firebase SDK
-- [ ] Luo lib/firebase.ts konfiguraatiolla
-- [ ] Asenna React Router
-- [ ] Luo perusreititys (/, /dashboard, /note/:id)
-- [ ] Luo AuthContext placeholder
-- [ ] Luo ProtectedRoute-komponentti
-- [ ] Luo perussivut (AuthPage, DashboardPage, NotePage)
-- [ ] Luo Layout-komponentti (Header, Sidebar)
+- [x] Luo Vite + React + TypeScript projekti
+- [x] Asenna ja konfiguroi Tailwind CSS
+- [x] Luo kansiorakenne (components, contexts, hooks, pages, lib, types)
+- [x] Luo Firebase-projekti Google Consolessa
+- [x] Asenna Firebase SDK
+- [x] Luo lib/firebase.ts konfiguraatiolla
+- [x] Asenna React Router
+- [x] Luo perusreititys (/, /dashboard, /note/:id)
+- [x] Luo AuthContext placeholder
+- [x] Luo ProtectedRoute-komponentti
+- [x] Luo perussivut (AuthPage, DashboardPage, NotePage)
+- [x] Luo Layout-komponentti (Header, Sidebar)
 
 ## Dev Notes
 
@@ -68,7 +70,7 @@ Luo .env.local tiedosto Firebase-avaimille
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Koodi on TypeScript-tyypitetty
-- [ ] `npm run dev` käynnistää sovelluksen
-- [ ] Sivujen välillä voi navigoida
+- [x] Kaikki AC:t täyttyvät
+- [x] Koodi on TypeScript-tyypitetty
+- [x] `npm run dev` käynnistää sovelluksen
+- [x] Sivujen välillä voi navigoida

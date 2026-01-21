@@ -2,7 +2,9 @@
 
 **Story ID**: E1.S3
 **Epic**: E1 - Käyttäjäautentikointi
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-19
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -45,14 +47,14 @@
 
 ## Tasks
 
-- [ ] Luo LoginForm-komponentti
-- [ ] Toteuta signInWithEmailAndPassword
-- [ ] Luo GoogleSignIn-komponentti
-- [ ] Toteuta signInWithPopup (Google)
-- [ ] Lisää logout-toiminto AuthContextiin
-- [ ] Lisää logout-nappi Headeriin
-- [ ] Lisää virhekäsittely
-- [ ] Testaa auth flow kokonaisuutena
+- [x] Luo LoginForm-komponentti
+- [x] Toteuta signInWithEmailAndPassword
+- [x] Luo GoogleSignIn-komponentti
+- [x] Toteuta signInWithPopup (Google)
+- [x] Lisää logout-toiminto AuthContextiin
+- [x] Lisää logout-nappi Headeriin
+- [x] Lisää virhekäsittely
+- [x] Testaa auth flow kokonaisuutena
 
 ## Dev Notes
 
@@ -76,8 +78,8 @@ const googleProvider = new GoogleAuthProvider();
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Email login toimii
-- [ ] Google login toimii
-- [ ] Logout toimii
-- [ ] Virhekäsittely toimii
+- [x] Kaikki AC:t täyttyvät
+- [x] Email login toimii
+- [x] Google login toimii
+- [x] Logout toimii
+- [x] Virhekäsittely toimii

@@ -2,7 +2,9 @@
 
 **Story ID**: E2.S1
 **Epic**: E2 - Muistiinpanojen CRUD
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-20
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -40,15 +42,15 @@
 
 ## Tasks
 
-- [ ] Luo NotesContext (state, actions)
-- [ ] Toteuta getNotes Firestore-query
-- [ ] Toteuta createNote Firestore-add
-- [ ] Luo NoteList-komponentti
-- [ ] Luo NoteCard-komponentti
-- [ ] Lisää loading-tila
-- [ ] Lisää tyhjä tila UI
-- [ ] Lisää "Uusi muistiinpano" -nappi
-- [ ] Päivitä DashboardPage
+- [x] Luo NotesContext (state, actions)
+- [x] Toteuta getNotes Firestore-query
+- [x] Toteuta createNote Firestore-add
+- [x] Luo NoteList-komponentti
+- [x] Luo NoteCard-komponentti
+- [x] Lisää loading-tila
+- [x] Lisää tyhjä tila UI
+- [x] Lisää "Uusi muistiinpano" -nappi
+- [x] Päivitä DashboardPage
 
 ## Dev Notes
 
@@ -73,7 +75,7 @@ onSnapshot(q, (snapshot) => { ... });
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Muistiinpanot näkyvät listana
-- [ ] Uusi muistiinpano voidaan luoda
-- [ ] Real-time päivitys toimii
+- [x] Kaikki AC:t täyttyvät
+- [x] Muistiinpanot näkyvät listana
+- [x] Uusi muistiinpano voidaan luoda
+- [x] Real-time päivitys toimii

@@ -2,7 +2,12 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/Button';
 
-export function Header() {
+interface HeaderProps {
+  onMenuToggle?: () => void;
+  showMenuButton?: boolean;
+}
+
+export function Header({ onMenuToggle, showMenuButton = false }: HeaderProps) {
   const { user, logout } = useAuth();
 
   return (
@@ -17,6 +22,18 @@ export function Header() {
           className="flex items-center gap-3"
           whileHover={{ scale: 1.02 }}
         >
+          {showMenuButton && (
+            <motion.button
+              onClick={onMenuToggle}
+              className="md:hidden p-2 rounded-xl hover:bg-white/50 transition-colors"
+              whileTap={{ scale: 0.95 }}
+              aria-label="Avaa valikko"
+            >
+              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </motion.button>
+          )}
           <motion.div
             className="w-10 h-10 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg glow-hover transition-shadow"
             whileHover={{ rotate: 5 }}

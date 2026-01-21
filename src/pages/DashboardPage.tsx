@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useNotes } from '../contexts/NotesContext';
 import { Layout } from '../components/layout/Layout';
 import { Sidebar } from '../components/layout/Sidebar';
+import { MobileSidebar } from '../components/layout/MobileSidebar';
 import { NoteList } from '../components/notes/NoteList';
 import { SearchBar } from '../components/ui/SearchBar';
 import { Button } from '../components/ui/Button';
@@ -66,6 +67,15 @@ export function DashboardPage() {
     <Layout
       sidebar={
         <Sidebar
+          selectedFolderId={selectedFolderId}
+          onSelectFolder={setSelectedFolderId}
+          selectedTag={selectedTag}
+          onSelectTag={setSelectedTag}
+          allTags={allTags}
+        />
+      }
+      mobileSidebar={
+        <MobileSidebar
           selectedFolderId={selectedFolderId}
           onSelectFolder={setSelectedFolderId}
           selectedTag={selectedTag}

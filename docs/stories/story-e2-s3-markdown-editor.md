@@ -2,7 +2,9 @@
 
 **Story ID**: E2.S3
 **Epic**: E2 - Muistiinpanojen CRUD
-**Status**: ready-for-dev
+**Status**: completed
+**Completed**: 2026-01-20
+**Implemented by**: Dev Agent with BMAD workflow
 
 ---
 
@@ -45,14 +47,14 @@
 
 ## Tasks
 
-- [ ] Asenna react-markdown
-- [ ] Asenna remark-gfm (GitHub Flavored Markdown)
-- [ ] Luo MarkdownPreview-komponentti
-- [ ] Päivitä NoteEditor split-näkymällä
-- [ ] Lisää tyylitykset Markdown-elementeille (prose)
-- [ ] Toteuta mobile toggle (Edit/Preview tabs)
-- [ ] Lisää syntax highlighting koodilohkoille (optional)
-- [ ] Testaa kaikki tuetut Markdown-elementit
+- [x] Asenna react-markdown
+- [x] Asenna remark-gfm (GitHub Flavored Markdown)
+- [x] Luo MarkdownPreview-komponentti
+- [x] Päivitä NoteEditor split-näkymällä
+- [x] Lisää tyylitykset Markdown-elementeille (prose)
+- [x] Toteuta mobile toggle (Edit/Preview tabs)
+- [x] Lisää syntax highlighting koodilohkoille (optional)
+- [x] Testaa kaikki tuetut Markdown-elementit
 
 ## Dev Notes
 
@@ -75,7 +77,7 @@ Käytä `@tailwindcss/typography` pluginia prose-luokille.
 
 ## Definition of Done
 
-- [ ] Kaikki AC:t täyttyvät
-- [ ] Markdown renderöityy oikein
-- [ ] Layout on responsiivinen
-- [ ] Koodilohkot näyttävät hyvältä
+- [x] Kaikki AC:t täyttyvät
+- [x] Markdown renderöityy oikein
+- [x] Layout on responsiivinen
+- [x] Koodilohkot näyttävät hyvältä
