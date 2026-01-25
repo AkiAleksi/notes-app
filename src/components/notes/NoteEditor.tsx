@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { Note } from '../../types';
@@ -13,14 +13,6 @@ interface NoteEditorProps {
   note: Note;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function debounce<T extends (...args: any[]) => any>(fn: T, delay: number) {
-  let timeoutId: ReturnType<typeof setTimeout>;
-  return (...args: Parameters<T>) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn(...args), delay);
-  };
-}
 
 export function NoteEditor({ note }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title);
@@ -28,7 +20,8 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const [folderId, setFolderId] = useState(note.folderId);
   const [tags, setTags] = useState(note.tags);
   const [tagInput, setTagInput] = useState('');
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'idle'>('idle');
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'idle' | 'error'>('idle');
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
 
@@ -36,39 +29,45 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const { folders } = useFolders();
   const navigate = useNavigate();
 
-  const debouncedSave = useMemo(
-    () =>
-      debounce(async (updates: Partial<Omit<Note, 'id' | 'createdAt'>>) => {
-        setSaveStatus('saving');
-        await updateNote(note.id, updates);
-        setSaveStatus('saved');
-        setTimeout(() => setSaveStatus('idle'), 2000);
-      }, 1000),
-    [note.id, updateNote]
-  );
+  const saveNote = useCallback(async (updates: Partial<Omit<Note, 'id' | 'createdAt'>>) => {
+    setSaveStatus('saving');
+    try {
+      await updateNote(note.id, updates);
+      setSaveStatus('saved');
+      setHasUnsavedChanges(false);
+      setTimeout(() => setSaveStatus('idle'), 2000);
+    } catch (error) {
+      console.error('Tallennus epäonnistui:', error);
+      setSaveStatus('error');
+    }
+  }, [note.id, updateNote]);
+
+  const handleManualSave = useCallback(() => {
+    saveNote({ title, content, folderId, tags });
+  }, [saveNote, title, content, folderId, tags]);
 
   const handleTitleChange = useCallback(
     (newTitle: string) => {
       setTitle(newTitle);
-      debouncedSave({ title: newTitle, content, folderId, tags });
+      setHasUnsavedChanges(true);
     },
-    [content, folderId, tags, debouncedSave]
+    []
   );
 
   const handleContentChange = useCallback(
     (newContent: string) => {
       setContent(newContent);
-      debouncedSave({ title, content: newContent, folderId, tags });
+      setHasUnsavedChanges(true);
     },
-    [title, folderId, tags, debouncedSave]
+    []
   );
 
   const handleFolderChange = useCallback(
     (newFolderId: string | null) => {
       setFolderId(newFolderId);
-      debouncedSave({ title, content, folderId: newFolderId, tags });
+      setHasUnsavedChanges(true);
     },
-    [title, content, tags, debouncedSave]
+    []
   );
 
   const handleAddTag = useCallback(() => {
@@ -77,17 +76,17 @@ export function NoteEditor({ note }: NoteEditorProps) {
       const newTags = [...tags, tag];
       setTags(newTags);
       setTagInput('');
-      debouncedSave({ title, content, folderId, tags: newTags });
+      setHasUnsavedChanges(true);
     }
-  }, [tagInput, tags, title, content, folderId, debouncedSave]);
+  }, [tagInput, tags]);
 
   const handleRemoveTag = useCallback(
     (tagToRemove: string) => {
       const newTags = tags.filter((t) => t !== tagToRemove);
       setTags(newTags);
-      debouncedSave({ title, content, folderId, tags: newTags });
+      setHasUnsavedChanges(true);
     },
-    [tags, title, content, folderId, debouncedSave]
+    [tags]
   );
 
   const handleDelete = async () => {
@@ -99,26 +98,26 @@ export function NoteEditor({ note }: NoteEditorProps) {
     (text: string) => {
       const newContent = content + text;
       setContent(newContent);
-      debouncedSave({ title, content: newContent, folderId, tags });
+      setHasUnsavedChanges(true);
     },
-    [content, title, folderId, tags, debouncedSave]
+    [content]
   );
 
   const handleReplaceText = useCallback(
     (text: string) => {
       setContent(text);
-      debouncedSave({ title, content: text, folderId, tags });
+      setHasUnsavedChanges(true);
     },
-    [title, folderId, tags, debouncedSave]
+    []
   );
 
   const handleAddTags = useCallback(
     (newTags: string[]) => {
       const updatedTags = [...tags, ...newTags.filter(t => !tags.includes(t))];
       setTags(updatedTags);
-      debouncedSave({ title, content, folderId, tags: updatedTags });
+      setHasUnsavedChanges(true);
     },
-    [tags, title, content, folderId, debouncedSave]
+    [tags]
   );
 
   useEffect(() => {
@@ -162,6 +161,25 @@ export function NoteEditor({ note }: NoteEditorProps) {
                 Tallennettu
               </span>
             )}
+            {saveStatus === 'error' && (
+              <span className="text-sm text-red-500 flex items-center gap-1">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Virhe!
+              </span>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleManualSave}
+              disabled={saveStatus === 'saving' || !hasUnsavedChanges}
+            >
+              <svg className="w-4 h-4 md:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <span className="hidden md:inline">{hasUnsavedChanges ? 'Tallenna' : 'Tallennettu'}</span>
+            </Button>
             <Button variant="danger" size="sm" onClick={() => setShowDeleteModal(true)}>
               <svg className="w-4 h-4 md:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
