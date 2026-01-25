@@ -2,7 +2,7 @@
 
 Modern, cloud-based note-taking application with Markdown support, built with React and Firebase.
 
-**[Live Demo](https://notes-app-f0357.web.app)** | **[Documentation](./docs/)**
+**[Live Demo](https://notes-app-chi-lemon-93.vercel.app)** | **[Documentation](./docs/)**
 
 ---
 
@@ -174,7 +174,7 @@ All 9 stories were implemented following the BMAD workflow with clear acceptance
 
 ## Links
 
-- **Live Demo:** https://notes-app-f0357.web.app
+- **Live Demo:** https://notes-app-chi-lemon-93.vercel.app
 - **GitHub:** https://github.com/AkiAleksi/notes-app
 - **Firebase Console:** https://console.firebase.google.com/project/notes-app-f0357
 
