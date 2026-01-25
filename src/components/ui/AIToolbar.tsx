@@ -136,7 +136,7 @@ export function AIToolbar({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 mt-2 w-80 bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl shadow-violet-500/10 border border-white/50 p-4 z-50"
+            className="absolute top-full left-0 mt-2 w-80 max-h-[70vh] overflow-y-auto bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl shadow-violet-500/10 border border-white/50 p-4 z-50"
           >
             {/* Actions */}
             <div className="grid grid-cols-2 gap-2 mb-4">
