@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFolders } from '../../contexts/FoldersContext';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
 
 interface SidebarProps {
   selectedFolderId: string | null;
@@ -20,6 +22,18 @@ export function Sidebar({
   const { folders, createFolder, deleteFolder } = useFolders();
   const [isCreating, setIsCreating] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  const [folderToDelete, setFolderToDelete] = useState<{ id: string; name: string } | null>(null);
+
+  const handleDeleteFolder = async () => {
+    if (folderToDelete) {
+      // If the deleted folder was selected, clear the selection
+      if (selectedFolderId === folderToDelete.id) {
+        onSelectFolder(null);
+      }
+      await deleteFolder(folderToDelete.id);
+      setFolderToDelete(null);
+    }
+  };
 
   const handleCreateFolder = async () => {
     if (newFolderName.trim()) {
@@ -91,7 +105,7 @@ export function Sidebar({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteFolder(folder.id);
+                      setFolderToDelete({ id: folder.id, name: folder.name });
                     }}
                     className={`opacity-0 group-hover:opacity-100 p-1 rounded-lg transition-all ${
                       selectedFolderId === folder.id
@@ -198,6 +212,26 @@ export function Sidebar({
           </div>
         </motion.div>
       )}
+
+      {/* Delete folder confirmation modal */}
+      <Modal
+        isOpen={folderToDelete !== null}
+        onClose={() => setFolderToDelete(null)}
+        title="Poista kansio"
+      >
+        <p className="text-gray-600 mb-6">
+          Haluatko varmasti poistaa kansion <span className="font-semibold">"{folderToDelete?.name}"</span>?
+          Kansion muistiinpanot siirretään "Kaikki muistiinpanot" -näkymään.
+        </p>
+        <div className="flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setFolderToDelete(null)}>
+            Peruuta
+          </Button>
+          <Button variant="danger" onClick={handleDeleteFolder}>
+            Poista
+          </Button>
+        </div>
+      </Modal>
     </motion.aside>
   );
 }

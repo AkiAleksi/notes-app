@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { Note } from '../../types';
@@ -12,7 +12,6 @@ import { AIToolbar } from '../ui/AIToolbar';
 interface NoteEditorProps {
   note: Note;
 }
-
 
 export function NoteEditor({ note }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title);
@@ -29,13 +28,25 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const { folders } = useFolders();
   const navigate = useNavigate();
 
+  // Ref to track if user has made local changes (prevents Firebase overwrites)
+  const hasLocalChanges = useRef(false);
+  // Ref for status timeout cleanup
+  const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Manual save function
   const saveNote = useCallback(async (updates: Partial<Omit<Note, 'id' | 'createdAt'>>) => {
     setSaveStatus('saving');
     try {
       await updateNote(note.id, updates);
       setSaveStatus('saved');
       setHasUnsavedChanges(false);
-      setTimeout(() => setSaveStatus('idle'), 2000);
+      hasLocalChanges.current = false;
+
+      // Clear existing status timeout
+      if (statusTimeoutRef.current) {
+        clearTimeout(statusTimeoutRef.current);
+      }
+      statusTimeoutRef.current = setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Tallennus epäonnistui:', error);
       setSaveStatus('error');
@@ -46,8 +57,18 @@ export function NoteEditor({ note }: NoteEditorProps) {
     saveNote({ title, content, folderId, tags });
   }, [saveNote, title, content, folderId, tags]);
 
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (statusTimeoutRef.current) {
+        clearTimeout(statusTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const handleTitleChange = useCallback(
     (newTitle: string) => {
+      hasLocalChanges.current = true;
       setTitle(newTitle);
       setHasUnsavedChanges(true);
     },
@@ -56,6 +77,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleContentChange = useCallback(
     (newContent: string) => {
+      hasLocalChanges.current = true;
       setContent(newContent);
       setHasUnsavedChanges(true);
     },
@@ -64,6 +86,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleFolderChange = useCallback(
     (newFolderId: string | null) => {
+      hasLocalChanges.current = true;
       setFolderId(newFolderId);
       setHasUnsavedChanges(true);
     },
@@ -73,6 +96,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const handleAddTag = useCallback(() => {
     const tag = tagInput.trim().toLowerCase();
     if (tag && !tags.includes(tag)) {
+      hasLocalChanges.current = true;
       const newTags = [...tags, tag];
       setTags(newTags);
       setTagInput('');
@@ -82,6 +106,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleRemoveTag = useCallback(
     (tagToRemove: string) => {
+      hasLocalChanges.current = true;
       const newTags = tags.filter((t) => t !== tagToRemove);
       setTags(newTags);
       setHasUnsavedChanges(true);
@@ -96,6 +121,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleInsertText = useCallback(
     (text: string) => {
+      hasLocalChanges.current = true;
       const newContent = content + text;
       setContent(newContent);
       setHasUnsavedChanges(true);
@@ -105,6 +131,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleReplaceText = useCallback(
     (text: string) => {
+      hasLocalChanges.current = true;
       setContent(text);
       setHasUnsavedChanges(true);
     },
@@ -113,6 +140,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
 
   const handleAddTags = useCallback(
     (newTags: string[]) => {
+      hasLocalChanges.current = true;
       const updatedTags = [...tags, ...newTags.filter(t => !tags.includes(t))];
       setTags(updatedTags);
       setHasUnsavedChanges(true);
@@ -120,12 +148,26 @@ export function NoteEditor({ note }: NoteEditorProps) {
     [tags]
   );
 
+  // Only sync from Firebase when user hasn't made local changes
   useEffect(() => {
+    if (!hasLocalChanges.current) {
+      setTitle(note.title);
+      setContent(note.content);
+      setFolderId(note.folderId);
+      setTags(note.tags);
+    }
+  }, [note.id, note.title, note.content, note.folderId, note.tags]);
+
+  // Reset local changes flag when switching notes
+  useEffect(() => {
+    hasLocalChanges.current = false;
+    setHasUnsavedChanges(false);
     setTitle(note.title);
     setContent(note.content);
     setFolderId(note.folderId);
     setTags(note.tags);
-  }, [note.id, note.title, note.content, note.folderId, note.tags]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note.id]);
 
   return (
     <motion.div

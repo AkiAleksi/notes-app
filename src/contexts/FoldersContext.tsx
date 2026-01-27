@@ -2,13 +2,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import {
   collection,
   addDoc,
-  deleteDoc,
   doc,
   onSnapshot,
   query,
   orderBy,
   serverTimestamp,
   Timestamp,
+  getDocs,
+  where,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from './AuthContext';
@@ -80,7 +82,22 @@ export function FoldersProvider({ children }: FoldersProviderProps) {
   const deleteFolder = async (folderId: string) => {
     if (!user) throw new Error('User not authenticated');
 
-    await deleteDoc(doc(db, `users/${user.uid}/folders/${folderId}`));
+    // Update all notes in this folder to have no folder
+    const notesRef = collection(db, `users/${user.uid}/notes`);
+    const q = query(notesRef, where('folderId', '==', folderId));
+    const snapshot = await getDocs(q);
+
+    const batch = writeBatch(db);
+
+    // Set folderId to null for all notes in this folder
+    snapshot.docs.forEach((noteDoc) => {
+      batch.update(noteDoc.ref, { folderId: null });
+    });
+
+    // Delete the folder
+    batch.delete(doc(db, `users/${user.uid}/folders/${folderId}`));
+
+    await batch.commit();
   };
 
   const value = {
