@@ -174,7 +174,7 @@ All 9 stories were implemented following the BMAD workflow with clear acceptance
 
 ## Links
 
-- **Live Demo:** https://notes-app-f0357.web.app
+- **Live Demo:** https://notes-app-chi-lemon-93.vercel.app
 - **GitHub:** https://github.com/AkiAleksi/notes-app
 - **Firebase Console:** https://console.firebase.google.com/project/notes-app-f0357
 
