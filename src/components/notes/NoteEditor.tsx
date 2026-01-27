@@ -20,7 +20,6 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const [tags, setTags] = useState(note.tags);
   const [tagInput, setTagInput] = useState('');
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'idle' | 'error'>('idle');
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
 
@@ -28,69 +27,87 @@ export function NoteEditor({ note }: NoteEditorProps) {
   const { folders } = useFolders();
   const navigate = useNavigate();
 
-  // Ref to track if user has made local changes (prevents Firebase overwrites)
+  // Refs
   const hasLocalChanges = useRef(false);
-  // Ref for status timeout cleanup
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const isNewNote = useRef(note.title === 'Uusi muistiinpano' && note.content === '');
 
-  // Manual save function
-  const saveNote = useCallback(async (updates: Partial<Omit<Note, 'id' | 'createdAt'>>) => {
-    setSaveStatus('saving');
-    try {
-      await updateNote(note.id, updates);
-      setSaveStatus('saved');
-      setHasUnsavedChanges(false);
-      hasLocalChanges.current = false;
-
-      // Clear existing status timeout
-      if (statusTimeoutRef.current) {
-        clearTimeout(statusTimeoutRef.current);
+  // Auto-save with debounce
+  const debouncedSave = useCallback(
+    (updates: Partial<Omit<Note, 'id' | 'createdAt'>>) => {
+      // Clear existing save timeout
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
       }
-      statusTimeoutRef.current = setTimeout(() => setSaveStatus('idle'), 2000);
-    } catch (error) {
-      console.error('Tallennus epäonnistui:', error);
-      setSaveStatus('error');
-    }
-  }, [note.id, updateNote]);
 
-  const handleManualSave = useCallback(() => {
-    saveNote({ title, content, folderId, tags });
-  }, [saveNote, title, content, folderId, tags]);
+      saveTimeoutRef.current = setTimeout(async () => {
+        setSaveStatus('saving');
+        try {
+          await updateNote(note.id, updates);
+          hasLocalChanges.current = false;
+          setSaveStatus('saved');
 
-  // Cleanup timeout on unmount
+          // Clear existing status timeout
+          if (statusTimeoutRef.current) {
+            clearTimeout(statusTimeoutRef.current);
+          }
+          statusTimeoutRef.current = setTimeout(() => setSaveStatus('idle'), 2000);
+        } catch (error) {
+          console.error('Tallennus epäonnistui:', error);
+          setSaveStatus('error');
+        }
+      }, 800);
+    },
+    [note.id, updateNote]
+  );
+
+  // Cleanup timeouts on unmount
   useEffect(() => {
     return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
       if (statusTimeoutRef.current) {
         clearTimeout(statusTimeoutRef.current);
       }
     };
   }, []);
 
+  // Focus title input for new notes
+  useEffect(() => {
+    if (isNewNote.current && titleInputRef.current) {
+      titleInputRef.current.focus();
+      titleInputRef.current.select();
+    }
+  }, []);
+
   const handleTitleChange = useCallback(
     (newTitle: string) => {
       hasLocalChanges.current = true;
       setTitle(newTitle);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title: newTitle, content, folderId, tags });
     },
-    []
+    [content, folderId, tags, debouncedSave]
   );
 
   const handleContentChange = useCallback(
     (newContent: string) => {
       hasLocalChanges.current = true;
       setContent(newContent);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content: newContent, folderId, tags });
     },
-    []
+    [title, folderId, tags, debouncedSave]
   );
 
   const handleFolderChange = useCallback(
     (newFolderId: string | null) => {
       hasLocalChanges.current = true;
       setFolderId(newFolderId);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content, folderId: newFolderId, tags });
     },
-    []
+    [title, content, tags, debouncedSave]
   );
 
   const handleAddTag = useCallback(() => {
@@ -100,18 +117,18 @@ export function NoteEditor({ note }: NoteEditorProps) {
       const newTags = [...tags, tag];
       setTags(newTags);
       setTagInput('');
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content, folderId, tags: newTags });
     }
-  }, [tagInput, tags]);
+  }, [tagInput, tags, title, content, folderId, debouncedSave]);
 
   const handleRemoveTag = useCallback(
     (tagToRemove: string) => {
       hasLocalChanges.current = true;
       const newTags = tags.filter((t) => t !== tagToRemove);
       setTags(newTags);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content, folderId, tags: newTags });
     },
-    [tags]
+    [tags, title, content, folderId, debouncedSave]
   );
 
   const handleDelete = async () => {
@@ -124,18 +141,18 @@ export function NoteEditor({ note }: NoteEditorProps) {
       hasLocalChanges.current = true;
       const newContent = content + text;
       setContent(newContent);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content: newContent, folderId, tags });
     },
-    [content]
+    [content, title, folderId, tags, debouncedSave]
   );
 
   const handleReplaceText = useCallback(
     (text: string) => {
       hasLocalChanges.current = true;
       setContent(text);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content: text, folderId, tags });
     },
-    []
+    [title, folderId, tags, debouncedSave]
   );
 
   const handleAddTags = useCallback(
@@ -143,9 +160,9 @@ export function NoteEditor({ note }: NoteEditorProps) {
       hasLocalChanges.current = true;
       const updatedTags = [...tags, ...newTags.filter(t => !tags.includes(t))];
       setTags(updatedTags);
-      setHasUnsavedChanges(true);
+      debouncedSave({ title, content, folderId, tags: updatedTags });
     },
-    [tags]
+    [tags, title, content, folderId, debouncedSave]
   );
 
   // Only sync from Firebase when user hasn't made local changes
@@ -158,14 +175,23 @@ export function NoteEditor({ note }: NoteEditorProps) {
     }
   }, [note.id, note.title, note.content, note.folderId, note.tags]);
 
-  // Reset local changes flag when switching notes
+  // Reset state when switching notes
   useEffect(() => {
     hasLocalChanges.current = false;
-    setHasUnsavedChanges(false);
+    isNewNote.current = note.title === 'Uusi muistiinpano' && note.content === '';
     setTitle(note.title);
     setContent(note.content);
     setFolderId(note.folderId);
     setTags(note.tags);
+    setSaveStatus('idle');
+
+    // Focus title for new notes
+    if (isNewNote.current && titleInputRef.current) {
+      setTimeout(() => {
+        titleInputRef.current?.focus();
+        titleInputRef.current?.select();
+      }, 100);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note.id]);
 
@@ -211,17 +237,6 @@ export function NoteEditor({ note }: NoteEditorProps) {
                 Virhe!
               </span>
             )}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleManualSave}
-              disabled={saveStatus === 'saving' || !hasUnsavedChanges}
-            >
-              <svg className="w-4 h-4 md:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-              </svg>
-              <span className="hidden md:inline">{hasUnsavedChanges ? 'Tallenna' : 'Tallennettu'}</span>
-            </Button>
             <Button variant="danger" size="sm" onClick={() => setShowDeleteModal(true)}>
               <svg className="w-4 h-4 md:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -232,11 +247,12 @@ export function NoteEditor({ note }: NoteEditorProps) {
         </div>
 
         <input
+          ref={titleInputRef}
           type="text"
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
-          className="w-full text-2xl md:text-3xl font-bold text-gray-800 border-none outline-none mb-4 placeholder-gray-300"
-          placeholder="Muistiinpanon otsikko"
+          className="w-full text-2xl md:text-3xl font-bold text-gray-800 border-none outline-none mb-4 placeholder-gray-300 bg-transparent"
+          placeholder="Kirjoita otsikko..."
         />
 
         <div className="flex flex-wrap items-center gap-3 md:gap-4">
@@ -335,7 +351,7 @@ export function NoteEditor({ note }: NoteEditorProps) {
           <textarea
             value={content}
             onChange={(e) => handleContentChange(e.target.value)}
-            className="w-full h-full p-4 md:p-6 resize-none outline-none font-mono text-sm text-gray-700 leading-relaxed"
+            className="w-full h-full p-4 md:p-6 resize-none outline-none font-mono text-sm text-gray-700 leading-relaxed bg-transparent"
             placeholder="Kirjoita muistiinpanosi tähän...&#10;&#10;Voit käyttää Markdownia:&#10;# Otsikko&#10;**lihavoitu**&#10;*kursiivi*&#10;- lista"
           />
         </div>
