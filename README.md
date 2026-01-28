@@ -15,7 +15,15 @@ A modern, cloud-based note-taking application with Markdown support and AI-power
 ## Screenshots
 
 <p align="center">
-  <img src="./docs/screenshots/login.png" alt="NotesApp Login Screen" width="500">
+  <img src="./docs/screenshots/editor-ai.png" alt="NotesApp Editor with AI Assistant" width="700">
+</p>
+
+<p align="center">
+  <em>Note editor with built-in AI assistant for summarizing, continuing, and improving text</em>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/login.png" alt="NotesApp Login Screen" width="400">
 </p>
 
 <p align="center">
