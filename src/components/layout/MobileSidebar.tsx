@@ -121,6 +121,7 @@ export function MobileSidebar({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
+              onClick={(e) => e.stopPropagation()}
             >
               <input
                 type="text"
@@ -151,7 +152,10 @@ export function MobileSidebar({
             </motion.div>
           ) : (
             <button
-              onClick={() => setIsCreating(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsCreating(true);
+              }}
               className="mt-3 px-3 py-2 w-full text-left text-sm text-violet-600 flex items-center gap-2 hover:bg-white/50 rounded-lg"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
