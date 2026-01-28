@@ -14,10 +14,20 @@ A modern, cloud-based note-taking application with Markdown support and AI-power
 
 ## Screenshots
 
-| Login | Editor with AI Assistant |
-|:---:|:---:|
-| ![Login](./docs/screenshots/login.png) | ![Editor](./docs/screenshots/editor-ai.png) |
-| *Secure authentication* | *AI-powered writing assistance* |
+<table>
+  <tr>
+    <td align="center"><b>Login</b></td>
+    <td align="center"><b>Editor with AI Assistant</b></td>
+  </tr>
+  <tr>
+    <td><img src="./docs/screenshots/login.png" width="350" alt="Login"></td>
+    <td><img src="./docs/screenshots/editor-ai.png" width="350" alt="Editor"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Secure authentication</em></td>
+    <td align="center"><em>AI-powered writing assistance</em></td>
+  </tr>
+</table>
 
 ---
 
